@@ -86,6 +86,8 @@ class MarketplaceRecorderTest(unittest.TestCase):
             step23_login.resolve_endpoints("https://selfhost.example.com/", "", dev=False),
             ("https://selfhost.example.com", "https://selfhost.example.com"),
         )
+        self.assertEqual(step23_login.default_key_file("https://dev.23step.com").name, "23step-dev-key")
+        self.assertEqual(step23_login.default_key_file("https://evil.example/?next=dev.23step.com").name, "23step-otel-key")
 
     def test_browser_login_pkce_writes_0600_and_status_succeeds(self) -> None:
         with tempfile.TemporaryDirectory() as td:
