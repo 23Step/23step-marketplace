@@ -86,6 +86,8 @@ class MarketplaceRecorderTest(unittest.TestCase):
             step23_login.resolve_endpoints("https://selfhost.example.com/", "", dev=False),
             ("https://selfhost.example.com", "https://selfhost.example.com"),
         )
+        self.assertEqual(step23_login.default_key_file("https://dev.23step.com").name, "23step-dev-key")
+        self.assertEqual(step23_login.default_key_file("https://evil.example/?next=dev.23step.com").name, "23step-otel-key")
 
     def test_browser_login_pkce_writes_0600_and_status_succeeds(self) -> None:
         with tempfile.TemporaryDirectory() as td:
@@ -262,6 +264,118 @@ class MarketplaceRecorderTest(unittest.TestCase):
             )
             self.assertEqual(proc.returncode, 0, proc.stderr)
             self.assertGreaterEqual(len(self.server.trace_batches), 1)
+
+    def test_copilot_bundle_lifecycle_uploads_normalized_spans(self) -> None:
+        copilot_hook = ROOT / "plugins" / "copilot" / "scripts" / "step23_otel.py"
+        with tempfile.TemporaryDirectory() as home:
+            sid = f"copilot-{secrets.token_hex(6)}"
+            env = {**self._hook_env(home, with_key=True), "STEP23_NO_WATCHER": "1"}
+
+            def invoke(ev_name: str, body: dict) -> dict:
+                proc = subprocess.run(
+                    [sys.executable, "-B", str(copilot_hook), "--copilot", "--event", ev_name, "--no-step-link"],
+                    input=json.dumps({"sessionId": sid, "cwd": home, **body}),
+                    text=True,
+                    capture_output=True,
+                    env=env,
+                    timeout=20,
+                )
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+                return json.loads(proc.stdout.strip() or "{}")
+
+            self.assertEqual(invoke("sessionStart", {"source": "cli"}), {})
+            invoke("userPromptSubmitted", {"prompt": "Copilot CLI plugin smoke check"})
+            self.assertEqual(
+                invoke("preToolUse", {"toolName": "bash", "toolArgs": '{"command": "echo hi"}'}),
+                {},
+            )
+            invoke(
+                "postToolUse",
+                {
+                    "toolName": "bash",
+                    "toolArgs": '{"command": "echo hi"}',
+                    "toolResult": {"resultType": "failure", "textResultForLlm": "boom"},
+                },
+            )
+            invoke("errorOccurred", {"error": {"name": "ToolError", "message": "failed"}})
+            invoke("agentStop", {"stopReason": "complete"})
+
+            spans = []
+            for batch in self.server.trace_batches:
+                for rs in batch.get("resourceSpans", []):
+                    for ss in rs.get("scopeSpans", []):
+                        spans.extend(ss.get("spans", []))
+            seen_events = set()
+            post_status = ""
+            err_msg = ""
+            for sp in spans:
+                attrs = {kv["key"]: kv["value"].get("stringValue", "") for kv in sp.get("attributes", [])}
+                self.assertEqual(attrs.get("gen_ai.client.name"), "copilot")
+                ev = attrs.get("gen_ai.client.hook.event", "")
+                seen_events.add(ev)
+                if ev == "PostToolUse":
+                    post_status = attrs.get("gen_ai.client.status", "")
+                if ev == "ErrorOccurred":
+                    err_msg = attrs.get("gen_ai.client.error", "")
+
+            self.assertTrue({"UserPromptSubmit", "PreToolUse", "PostToolUse", "ErrorOccurred"}.issubset(seen_events), seen_events)
+            self.assertEqual(post_status, "error")
+            self.assertEqual(err_msg, "ToolError: failed")
+
+    def test_real_copilot_cli_marketplace_install_and_mcp(self) -> None:
+        copilot_bin = shutil.which("copilot")
+        if not copilot_bin:
+            if os.environ.get("STEP23_REQUIRE_COPILOT_CLI") == "1":
+                self.fail("STEP23_REQUIRE_COPILOT_CLI=1 set, but `copilot` CLI is not in PATH")
+            self.skipTest("copilot CLI not installed in PATH")
+
+        expected_version = json.loads((ROOT / "shared" / "UPSTREAM.json").read_text(encoding="utf-8"))["version"]
+        with tempfile.TemporaryDirectory() as home:
+            env = {**os.environ, "HOME": home}
+
+            def run_cp(*args: str) -> subprocess.CompletedProcess[str]:
+                proc = subprocess.run(
+                    [copilot_bin, *args],
+                    text=True,
+                    capture_output=True,
+                    env=env,
+                    timeout=30,
+                )
+                self.assertEqual(
+                    proc.returncode,
+                    0,
+                    f"copilot {' '.join(args)} failed ({proc.returncode}):\n{proc.stdout}\n{proc.stderr}",
+                )
+                return proc
+
+            run_cp("plugin", "marketplace", "add", str(ROOT))
+            browse = run_cp("plugin", "marketplace", "browse", "23step-marketplace")
+            self.assertIn("23step-recorder", browse.stdout)
+
+            inst = run_cp("plugin", "install", "23step-recorder@23step-marketplace")
+            combined_inst = inst.stdout + "\n" + inst.stderr
+            self.assertIn("Installed 4 skills", combined_inst)
+            self.assertNotIn("Skipped MCP server", combined_inst)
+            self.assertNotIn("unknown transport", combined_inst)
+
+            listed = json.loads(run_cp("plugin", "list", "--json").stdout)
+            entry = next((p for p in listed if p.get("name") == "23step-recorder"), None)
+            self.assertIsNotNone(entry, listed)
+            assert entry is not None
+            self.assertTrue(entry.get("enabled"), entry)
+            self.assertEqual(entry.get("marketplace"), "23step-marketplace")
+            self.assertEqual(entry.get("version"), expected_version)
+            self.assertEqual(Path(entry["rootPath"]).resolve(), (ROOT / "plugins" / "copilot").resolve())
+
+            mcp_get = run_cp("mcp", "get", "23step")
+            combined_mcp = mcp_get.stdout + "\n" + mcp_get.stderr
+            self.assertNotIn("Skipped MCP server", combined_mcp)
+            self.assertIn("Status: Enabled", mcp_get.stdout)
+            self.assertIn("URL: https://mcp.23step.com/mcp", mcp_get.stdout)
+            self.assertIn("Source: Plugin", mcp_get.stdout)
+            self.assertIn("Tools: * (all)", mcp_get.stdout)
+
+            run_cp("plugin", "uninstall", "23step-recorder@23step-marketplace")
 
     def test_windows_registry_example_contains_valid_json(self) -> None:
         reg_text = (ROOT / "examples" / "claude" / "windows-policy.reg").read_text(encoding="utf-8")

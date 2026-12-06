@@ -21,7 +21,7 @@ This repository packages the full **`23step-recorder`** bundle (pinned to tagged
 | Harness | Bundle | Catalog / Entry | Install |
 | :--- | :--- | :--- | :--- |
 | **Claude Code** | [`plugins/claude/`](plugins/claude/) | `.claude-plugin/marketplace.json` | `claude plugin marketplace add 23Step/23step-marketplace`<br>`claude plugin install 23step-recorder@23step-marketplace --scope user` |
-| **GitHub Copilot CLI** | [`plugins/claude/`](plugins/claude/) | `.claude-plugin/marketplace.json` | `copilot plugin marketplace add 23Step/23step-marketplace`<br>`copilot plugin install 23step-recorder@23step-marketplace` |
+| **GitHub Copilot CLI** | [`plugins/copilot/`](plugins/copilot/) | `.github/plugin/marketplace.json` | `copilot plugin marketplace add 23Step/23step-marketplace`<br>`copilot plugin install 23step-recorder@23step-marketplace` |
 | **Cursor** | [`plugins/cursor/`](plugins/cursor/) | `.cursor-plugin/marketplace.json` | Add `23Step/23step-marketplace` as a Private Team Marketplace (or custom marketplace) → install `23step-recorder` |
 | **OpenAI Codex** | [`plugins/codex/`](plugins/codex/) | `.agents/plugins/marketplace.json` | `codex plugin marketplace add 23Step/23step-marketplace`<br>`codex plugin add 23step-recorder@23step-marketplace` |
 | **Gemini CLI** | [`plugins/gemini/`](plugins/gemini/) | `gemini-extension.json` (root) | `gemini extensions install https://github.com/23Step/23step-marketplace` |
@@ -81,6 +81,7 @@ Ready-to-use enterprise templates live in **[`examples/`](examples/)**:
   - Windows Group Policy / Registry (`HKLM\SOFTWARE\Policies\ClaudeCode`): [`examples/claude/windows-policy.reg`](examples/claude/windows-policy.reg)
 - **Cursor Private Team Marketplace** (`Default Off` / `Default On` / `Required`): [`examples/cursor/team-marketplace.md`](examples/cursor/team-marketplace.md)
 - **OpenAI Codex Enterprise / `/etc/codex/` fallback**: [`examples/codex/workspace-marketplace.md`](examples/codex/workspace-marketplace.md) + [`examples/codex/system-hooks.json`](examples/codex/system-hooks.json)
+- **GitHub Copilot CLI Enterprise / `.github/hooks/` fallback**: [`examples/copilot/enterprise-marketplace.md`](examples/copilot/enterprise-marketplace.md) + [`examples/copilot/hooks-23step.json`](examples/copilot/hooks-23step.json) + [`examples/copilot/mcp-config.json`](examples/copilot/mcp-config.json)
 - **Pre-seeded Docker / devcontainer image**: [`examples/docker/Dockerfile.claude-seeded`](examples/docker/Dockerfile.claude-seeded)
 
 ### Mirroring this repo internally
@@ -102,7 +103,7 @@ Whenever the agent launches headless Chrome/Playwright with `--remote-debugging-
 
 ## Coexistence & Deduplication
 
-`step23_otel.py` performs atomic cross-hook event deduplication (`claim_cross_hook_event`). If a repository also checks in `.agents/hooks.json`, `.claude/settings.json`, `.cursor/hooks.json`, `.codex/hooks.json`, or `.gemini/settings.json`, both plugin and repo hooks stay safe without duplicating runs or events.
+`step23_otel.py` performs atomic cross-hook event deduplication (`claim_cross_hook_event`). If a repository also checks in `.agents/hooks.json`, `.claude/settings.json`, `.cursor/hooks.json`, `.codex/hooks.json`, `.github/hooks/23step.json`, or `.gemini/settings.json`, both plugin and repo hooks stay safe without duplicating runs or events.
 
 ---
 
@@ -114,7 +115,7 @@ Hook source of truth lives in [`23Step/23step`](https://github.com/23Step/23step
 # Refresh step23_otel.py and cursor_step23_otel.py from a tagged 23Step/23step release:
 ./scripts/sync-from-client.sh v0.4.4
 
-# Or sync local shared/ edits across all 5 bundles and validate:
+# Or sync local shared/ edits across all 6 bundles and validate:
 python3 -B scripts/sync_and_validate.py --sync
 python3 -B scripts/sync_and_validate.py --check
 

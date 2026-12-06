@@ -1,0 +1,40 @@
+{
+  "name": "23step-marketplace",
+  "owner": {
+    "name": "23step",
+    "email": "konradjanica@23step.com",
+    "url": "https://23step.com"
+  },
+  "metadata": {
+    "description": "Official 23step self-hosted and enterprise plugin marketplace for GitHub Copilot CLI shipping the full 23step-recorder bundle (OTLP lifecycle hooks, mid-turn feedback, optional headless CDP daemon capture, Streamable HTTP MCP OAuth 2.1, and skills). For the zero-hook pure-MCP catalog, see 23Step/23step-plugins.",
+    "version": "0.4.4"
+  },
+  "plugins": [
+    {
+      "name": "23step-recorder",
+      "source": "./plugins/copilot",
+      "description": "Record GitHub Copilot CLI telemetry (prompts, tool calls, commands, errors, and subagents), inject mid-turn 23step feedback, attach headless CDP screenshots when the 23step CLI is installed, and inspect runs via Streamable HTTP MCP.",
+      "version": "0.4.4",
+      "author": {
+        "name": "23step",
+        "url": "https://23step.com"
+      },
+      "homepage": "https://23step.com",
+      "repository": "https://github.com/23Step/23step-marketplace",
+      "license": "Apache-2.0",
+      "keywords": [
+        "23step",
+        "copilot",
+        "copilot-cli",
+        "telemetry",
+        "otel",
+        "hooks",
+        "mcp",
+        "cdp",
+        "observability",
+        "recording",
+        "enterprise"
+      ]
+    }
+  ]
+}

@@ -60,7 +60,8 @@ def default_key_file(api_base: str, dev: bool = False) -> Path:
     explicit = (os.environ.get("STEP23_OTEL_KEY_FILE") or "").strip()
     if explicit:
         return Path(explicit).expanduser()
-    if dev or "dev.23step.com" in api_base.lower():
+    parsed_host = (urllib.parse.urlparse(api_base).hostname or "").lower()
+    if dev or parsed_host == "dev.23step.com":
         return Path.home() / ".config" / "23step-dev-key"
     return Path.home() / ".config" / "23step-otel-key"
 

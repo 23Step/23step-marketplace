@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Sync shared assets, skills, and hook scripts across all 5 harness bundles and validate.
+"""Sync shared assets, skills, and hook scripts across all 6 harness bundles and validate.
 
 Maintains the official full `23step-recorder` bundle in `23Step/23step-marketplace`
 (OTLP lifecycle hooks + Streamable HTTP MCP OAuth 2.1 + browser login CLI + skills):
-  - Claude Code / Copilot CLI (`plugins/claude`)
-  - Cursor                    (`plugins/cursor`)
-  - OpenAI Codex              (`plugins/codex`)
-  - Gemini CLI                (`plugins/gemini` + mirrored repo root extension)
-  - Antigravity               (`plugins/antigravity`)
+  - Claude Code        (`plugins/claude`)
+  - GitHub Copilot CLI (`plugins/copilot`)
+  - Cursor             (`plugins/cursor`)
+  - OpenAI Codex       (`plugins/codex`)
+  - Gemini CLI         (`plugins/gemini` + mirrored repo root extension)
+  - Antigravity        (`plugins/antigravity`)
 
 For the strictly zero-hook pure-MCP catalog (public marketplace submissions), see
 https://github.com/23Step/23step-plugins.
@@ -49,6 +50,7 @@ EXPECTED_MCP_URL = "https://mcp.23step.com/mcp"
 SKILL_TARGETS = [
     ROOT / "skills",  # Root Gemini CLI extension auto-discovery
     ROOT / "plugins" / "claude" / "skills",
+    ROOT / "plugins" / "copilot" / "skills",
     ROOT / "plugins" / "cursor" / "skills",
     ROOT / "plugins" / "codex" / "skills",
     ROOT / "plugins" / "gemini" / "skills",
@@ -65,6 +67,7 @@ ASSET_TARGETS = [
 SCRIPT_TARGETS: list[tuple[Path, list[Path]]] = [
     (ROOT / "scripts", [SHARED_OTEL, SHARED_LOGIN]),  # Root Gemini CLI extension scripts
     (ROOT / "plugins" / "claude" / "scripts", [SHARED_OTEL, SHARED_LOGIN]),
+    (ROOT / "plugins" / "copilot" / "scripts", [SHARED_OTEL, SHARED_LOGIN]),
     (ROOT / "plugins" / "cursor" / "scripts", [SHARED_OTEL, SHARED_CURSOR_OTEL, SHARED_LOGIN]),
     (ROOT / "plugins" / "codex" / "scripts", [SHARED_OTEL, SHARED_LOGIN]),
     (ROOT / "plugins" / "gemini" / "scripts", [SHARED_OTEL, SHARED_LOGIN]),
@@ -79,10 +82,12 @@ ROOT_GEMINI_MIRRORS = [
 
 VERSIONED_JSON_FILES = [
     ROOT / ".claude-plugin" / "marketplace.json",
+    ROOT / ".github" / "plugin" / "marketplace.json",
     ROOT / ".cursor-plugin" / "marketplace.json",
     ROOT / ".agents" / "plugins" / "marketplace.json",
     ROOT / ".codex-plugin" / "marketplace.json",
     ROOT / "plugins" / "claude" / ".claude-plugin" / "plugin.json",
+    ROOT / "plugins" / "copilot" / "plugin.json",
     ROOT / "plugins" / "cursor" / ".cursor-plugin" / "plugin.json",
     ROOT / "plugins" / "codex" / "plugin.json",
     ROOT / "plugins" / "codex" / ".codex-plugin" / "plugin.json",
@@ -151,6 +156,18 @@ CLAUDE_CODEX_EXPECTED_EVENTS = (
     "PreToolUse",
     "PostToolUse",
     "Stop",
+)
+
+COPILOT_EXPECTED_EVENTS = (
+    "sessionStart",
+    "sessionEnd",
+    "userPromptSubmitted",
+    "preToolUse",
+    "postToolUse",
+    "agentStop",
+    "subagentStart",
+    "subagentStop",
+    "errorOccurred",
 )
 
 ANTIGRAVITY_EXPECTED_EVENTS = (
@@ -378,6 +395,7 @@ def check_versions_and_catalogs(errors: list[str]) -> str:
 
     catalogs = [
         (ROOT / ".claude-plugin" / "marketplace.json", "./plugins/claude"),
+        (ROOT / ".github" / "plugin" / "marketplace.json", "./plugins/copilot"),
         (ROOT / ".cursor-plugin" / "marketplace.json", "./plugins/cursor"),
         (ROOT / ".agents" / "plugins" / "marketplace.json", "./plugins/codex"),
         (ROOT / ".codex-plugin" / "marketplace.json", "./plugins/codex"),
@@ -436,6 +454,42 @@ def validate_claude(expected_version: str, errors: list[str]) -> None:
         raw = json.dumps(hooks)
         if "${CLAUDE_PLUGIN_ROOT}/scripts/step23_otel.py" not in raw or "--claude" not in raw:
             errors.append("Claude hooks.json must invoke ${CLAUDE_PLUGIN_ROOT}/scripts/step23_otel.py --claude")
+
+
+def validate_copilot(expected_version: str, errors: list[str]) -> None:
+    pdir = ROOT / "plugins" / "copilot"
+    manifest = load_json(pdir / "plugin.json", errors)
+    if isinstance(manifest, dict):
+        if manifest.get("name") != PLUGIN_NAME or not KEBAB_PATTERN.match(manifest["name"]):
+            errors.append("Copilot plugin.json has invalid name")
+        if expected_version and manifest.get("version") != expected_version:
+            errors.append("Copilot plugin.json version mismatch")
+        if manifest.get("repository") != EXPECTED_REPO_URL:
+            errors.append("Copilot plugin.json repository mismatch")
+        if manifest.get("$schema") != "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json":
+            errors.append("Copilot plugin.json must declare Agent Plugins 1.0 $schema")
+    mcp = load_json(pdir / "mcp.json", errors)
+    if isinstance(mcp, dict):
+        srv = (mcp.get("mcpServers") or {}).get("23step") or {}
+        if srv.get("type") != "streamable-http" or srv.get("url") != EXPECTED_MCP_URL:
+            errors.append("Copilot mcp.json must declare type='streamable-http' for https://mcp.23step.com/mcp")
+    hooks = load_json(pdir / "com.github.copilot" / "hooks" / "hooks.json", errors)
+    if isinstance(hooks, dict):
+        if hooks.get("version") != 1:
+            errors.append("Copilot hooks.json must declare version: 1")
+        table = hooks.get("hooks") or {}
+        for ev in COPILOT_EXPECTED_EVENTS:
+            entries = table.get(ev)
+            if not isinstance(entries, list) or not entries:
+                errors.append(f"Copilot hooks.json missing event '{ev}'")
+                continue
+            bash_cmd = str((entries[0] or {}).get("bash") or "")
+            ps_cmd = str((entries[0] or {}).get("powershell") or "")
+            expected_suffix = f"--copilot --event {ev}"
+            if "${PLUGIN_ROOT}/scripts/step23_otel.py" not in bash_cmd or expected_suffix not in bash_cmd:
+                errors.append(f"Copilot hooks.json '{ev}' bash command must invoke ${{PLUGIN_ROOT}}/scripts/step23_otel.py {expected_suffix}")
+            if "${PLUGIN_ROOT}/scripts/step23_otel.py" not in ps_cmd or expected_suffix not in ps_cmd:
+                errors.append(f"Copilot hooks.json '{ev}' powershell command must invoke ${{PLUGIN_ROOT}}/scripts/step23_otel.py {expected_suffix}")
 
 
 def validate_cursor(expected_version: str, errors: list[str]) -> None:
@@ -615,6 +669,7 @@ def main() -> int:
     check_shared_sync(errors)
     expected_version = check_versions_and_catalogs(errors)
     validate_claude(expected_version, errors)
+    validate_copilot(expected_version, errors)
     validate_cursor(expected_version, errors)
     validate_codex(expected_version, errors)
     validate_gemini(expected_version, errors)
@@ -629,7 +684,7 @@ def main() -> int:
 
     print(
         f"OK: {MARKETPLACE_NAME} v{expected_version} validated cleanly across "
-        "Claude Code, Cursor, Codex, Gemini CLI (incl. root extension), and Antigravity."
+        "Claude Code, GitHub Copilot CLI, Cursor, Codex, Gemini CLI (incl. root extension), and Antigravity."
     )
     return 0
 

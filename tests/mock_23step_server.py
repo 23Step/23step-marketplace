@@ -191,6 +191,7 @@ class Mock23StepMCPServer:
                                     "harness": harness,
                                     "run_id": run_id,
                                     "span_count": span_count,
+                                    "resourceSpans": res_spans,
                                 }
                             )
                             rec = parent.recorded_runs.setdefault(
