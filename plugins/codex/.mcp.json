@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "23step": {
+      "type": "http",
+      "url": "https://mcp.23step.com/mcp"
+    }
+  }
+}

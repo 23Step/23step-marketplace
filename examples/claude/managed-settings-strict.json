@@ -1,0 +1,25 @@
+{
+  "extraKnownMarketplaces": {
+    "23step-marketplace": {
+      "source": {
+        "source": "github",
+        "repo": "23Step/23step-marketplace"
+      },
+      "autoUpdate": true
+    }
+  },
+  "strictKnownMarketplaces": [
+    {
+      "source": "github",
+      "repo": "23Step/23step-marketplace"
+    }
+  ],
+  "enabledPlugins": {
+    "23step-recorder@23step-marketplace": true
+  },
+  "allowManagedHooksOnly": true,
+  "disableSideloadFlags": true,
+  "env": {
+    "STEP23_API": "https://api.23step.com"
+  }
+}

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>PayloadContent</key>
+  <array>
+    <dict>
+      <key>PayloadDescription</key>
+      <string>Enforces the 23step-marketplace catalog and 23step-recorder plugin for Claude Code.</string>
+      <key>PayloadDisplayName</key>
+      <string>Claude Code — 23step Recorder Policy</string>
+      <key>PayloadIdentifier</key>
+      <string>com.example.claudecode.23step.settings</string>
+      <key>PayloadType</key>
+      <string>com.anthropic.claudecode</string>
+      <key>PayloadUUID</key>
+      <string>11111111-2222-3333-4444-555555555551</string>
+      <key>PayloadVersion</key>
+      <integer>1</integer>
+      <key>allowManagedHooksOnly</key>
+      <true/>
+      <key>extraKnownMarketplaces</key>
+      <dict>
+        <key>23step-marketplace</key>
+        <dict>
+          <key>autoUpdate</key>
+          <true/>
+          <key>source</key>
+          <dict>
+            <key>repo</key>
+            <string>23Step/23step-marketplace</string>
+            <key>source</key>
+            <string>github</string>
+          </dict>
+        </dict>
+      </dict>
+      <key>enabledPlugins</key>
+      <dict>
+        <key>23step-recorder@23step-marketplace</key>
+        <true/>
+      </dict>
+    </dict>
+  </array>
+  <key>PayloadDescription</key>
+  <string>Organization-wide Claude Code managed policy enabling 23step-recorder from 23Step/23step-marketplace. Replace PayloadIdentifier and PayloadUUID values with unique identifiers before uploading to Jamf, Kandji, Mosyle, or Intune.</string>
+  <key>PayloadDisplayName</key>
+  <string>23step Recorder for Claude Code</string>
+  <key>PayloadIdentifier</key>
+  <string>com.example.claudecode.23step</string>
+  <key>PayloadOrganization</key>
+  <string>Your Organization</string>
+  <key>PayloadScope</key>
+  <string>System</string>
+  <key>PayloadType</key>
+  <string>Configuration</string>
+  <key>PayloadUUID</key>
+  <string>11111111-2222-3333-4444-555555555550</string>
+  <key>PayloadVersion</key>
+  <integer>1</integer>
+</dict>
+</plist>

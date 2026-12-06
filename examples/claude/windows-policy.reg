@@ -1,0 +1,8 @@
+Windows Registry Editor Version 5.00
+
+; Enforces 23step-marketplace and 23step-recorder across all users on Windows.
+; Deploy via Group Policy Preferences, Intune, or `reg import windows-policy.reg`.
+; Replace `23Step/23step-marketplace` with your internal mirror if mirroring privately.
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\ClaudeCode]
+"Settings"="{\"extraKnownMarketplaces\":{\"23step-marketplace\":{\"source\":{\"source\":\"github\",\"repo\":\"23Step/23step-marketplace\"},\"autoUpdate\":true}},\"enabledPlugins\":{\"23step-recorder@23step-marketplace\":true},\"allowManagedHooksOnly\":true}"

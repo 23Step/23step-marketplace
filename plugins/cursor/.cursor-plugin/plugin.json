@@ -1,0 +1,29 @@
+{
+  "name": "23step-recorder",
+  "displayName": "23step Recorder",
+  "version": "0.4.4",
+  "description": "Automatically record Cursor agent telemetry (prompts, tool calls, shell commands, thoughts, and responses), receive mid-turn 23step feedback, capture CDP screenshots when the 23step CLI is installed, and inspect runs via Streamable HTTP MCP.",
+  "author": {
+    "name": "23step",
+    "email": "konradjanica@23step.com",
+    "url": "https://23step.com"
+  },
+  "homepage": "https://23step.com",
+  "repository": "https://github.com/23Step/23step-marketplace",
+  "license": "Apache-2.0",
+  "logo": "assets/logo.svg",
+  "keywords": [
+    "23step",
+    "telemetry",
+    "otel",
+    "hooks",
+    "mcp",
+    "cdp",
+    "observability",
+    "recording"
+  ],
+  "mcpServers": "mcp.json",
+  "hooks": "hooks/hooks.json",
+  "skills": "skills/",
+  "rules": "rules/"
+}

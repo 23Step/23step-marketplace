@@ -1,0 +1,21 @@
+name: Validate Marketplace
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Validate marketplace catalogs, plugin manifests, and sync state
+        run: python3 -B scripts/sync_and_validate.py --check
+      - name: Run recorder hook & OAuth login unit tests
+        run: python3 -B -m unittest discover -s tests -v
+      - name: Check shell script syntax
+        run: bash -n scripts/sync-from-client.sh examples/claude/seed-dir-install.sh

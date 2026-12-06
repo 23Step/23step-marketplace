@@ -1,0 +1,9 @@
+{
+  "enabledPlugins": {
+    "23step-recorder@23step-marketplace": true
+  },
+  "allowManagedHooksOnly": true,
+  "env": {
+    "STEP23_API": "https://api.23step.com"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "23step-marketplace": {
+      "source": {
+        "source": "github",
+        "repo": "23Step/23step-marketplace"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "23step-recorder@23step-marketplace": true
+  }
+}

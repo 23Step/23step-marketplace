@@ -1,0 +1,51 @@
+name: Sync Hooks from 23Step/23step
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Tag or branch in 23Step/23step (e.g. v0.4.5)"
+        required: true
+        type: string
+      version:
+        description: "Optional semver override (defaults to tag without leading 'v')"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Sync hooks from upstream 23Step/23step
+        run: ./scripts/sync-from-client.sh "${{ inputs.ref }}" "${{ inputs.version }}"
+      - name: Open pull request if changes detected
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF_INPUT: ${{ inputs.ref }}
+        run: |
+          if git diff --quiet; then
+            echo "Marketplace bundles are already up to date with ${REF_INPUT}."
+            exit 0
+          fi
+          SAFE_REF=$(echo "${REF_INPUT}" | tr -c 'A-Za-z0-9._-' '-')
+          BRANCH="chore/sync-client-${SAFE_REF}"
+          git config user.name "23step-release-bot"
+          git config user.email "release-bot@23step.com"
+          git checkout -b "${BRANCH}"
+          git add -A
+          git commit -m "chore(sync): update bundled hooks from 23Step/23step ${REF_INPUT}"
+          git push -u origin "${BRANCH}" --force
+          gh pr create \
+            --title "chore(sync): bump 23step-recorder hooks to ${REF_INPUT}" \
+            --body "Automated sync from \`23Step/23step\` @ \`${REF_INPUT}\` via \`scripts/sync-from-client.sh\`." \
+            --base main \
+            --head "${BRANCH}"

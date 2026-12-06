@@ -1,0 +1,18 @@
+{
+  "name": "23step-recorder",
+  "displayName": "23step Recorder",
+  "version": "0.4.4",
+  "description": "Automatically record Antigravity session telemetry (prompts, tool calls, commands, thoughts, and responses), receive mid-turn 23step feedback, attach CDP screenshots when the 23step CLI is installed, and inspect runs via Streamable HTTP MCP.",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "23step",
+    "url": "https://23step.com"
+  },
+  "homepage": "https://23step.com",
+  "repository": "https://github.com/23Step/23step-marketplace",
+  "suggestedPrompts": [
+    "Check whether my 23step recorder telemetry key is authenticated",
+    "Sign me in to 23step recorder via the browser login CLI",
+    "Summarize my most recent 23step runs and highlight any failed steps"
+  ]
+}
