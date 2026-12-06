@@ -13,9 +13,18 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - name: Install GitHub Copilot CLI for real plugin E2E checks
+        run: |
+          npm install -g --no-audit --no-fund @github/copilot
+          copilot --version
       - name: Validate marketplace catalogs, plugin manifests, and sync state
         run: python3 -B scripts/sync_and_validate.py --check
-      - name: Run recorder hook & OAuth login unit tests
+      - name: Run recorder hook, OAuth login, and Copilot CLI E2E tests
+        env:
+          STEP23_REQUIRE_COPILOT_CLI: "1"
         run: python3 -B -m unittest discover -s tests -v
       - name: Check shell script syntax
         run: bash -n scripts/sync-from-client.sh examples/claude/seed-dir-install.sh

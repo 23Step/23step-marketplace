@@ -320,6 +320,61 @@ class MarketplaceRecorderTest(unittest.TestCase):
             self.assertEqual(post_status, "error")
             self.assertEqual(err_msg, "ToolError: failed")
 
+    def test_real_copilot_cli_marketplace_install_and_mcp(self) -> None:
+        copilot_bin = shutil.which("copilot")
+        if not copilot_bin:
+            if os.environ.get("STEP23_REQUIRE_COPILOT_CLI") == "1":
+                self.fail("STEP23_REQUIRE_COPILOT_CLI=1 set, but `copilot` CLI is not in PATH")
+            self.skipTest("copilot CLI not installed in PATH")
+
+        expected_version = json.loads((ROOT / "shared" / "UPSTREAM.json").read_text(encoding="utf-8"))["version"]
+        with tempfile.TemporaryDirectory() as home:
+            env = {**os.environ, "HOME": home}
+
+            def run_cp(*args: str) -> subprocess.CompletedProcess[str]:
+                proc = subprocess.run(
+                    [copilot_bin, *args],
+                    text=True,
+                    capture_output=True,
+                    env=env,
+                    timeout=30,
+                )
+                self.assertEqual(
+                    proc.returncode,
+                    0,
+                    f"copilot {' '.join(args)} failed ({proc.returncode}):\n{proc.stdout}\n{proc.stderr}",
+                )
+                return proc
+
+            run_cp("plugin", "marketplace", "add", str(ROOT))
+            browse = run_cp("plugin", "marketplace", "browse", "23step-marketplace")
+            self.assertIn("23step-recorder", browse.stdout)
+
+            inst = run_cp("plugin", "install", "23step-recorder@23step-marketplace")
+            combined_inst = inst.stdout + "\n" + inst.stderr
+            self.assertIn("Installed 4 skills", combined_inst)
+            self.assertNotIn("Skipped MCP server", combined_inst)
+            self.assertNotIn("unknown transport", combined_inst)
+
+            listed = json.loads(run_cp("plugin", "list", "--json").stdout)
+            entry = next((p for p in listed if p.get("name") == "23step-recorder"), None)
+            self.assertIsNotNone(entry, listed)
+            assert entry is not None
+            self.assertTrue(entry.get("enabled"), entry)
+            self.assertEqual(entry.get("marketplace"), "23step-marketplace")
+            self.assertEqual(entry.get("version"), expected_version)
+            self.assertEqual(Path(entry["rootPath"]).resolve(), (ROOT / "plugins" / "copilot").resolve())
+
+            mcp_get = run_cp("mcp", "get", "23step")
+            combined_mcp = mcp_get.stdout + "\n" + mcp_get.stderr
+            self.assertNotIn("Skipped MCP server", combined_mcp)
+            self.assertIn("Status: Enabled", mcp_get.stdout)
+            self.assertIn("URL: https://mcp.23step.com/mcp", mcp_get.stdout)
+            self.assertIn("Source: Plugin", mcp_get.stdout)
+            self.assertIn("Tools: * (all)", mcp_get.stdout)
+
+            run_cp("plugin", "uninstall", "23step-recorder@23step-marketplace")
+
     def test_windows_registry_example_contains_valid_json(self) -> None:
         reg_text = (ROOT / "examples" / "claude" / "windows-policy.reg").read_text(encoding="utf-8")
         line = next(ln for ln in reg_text.splitlines() if ln.startswith('"Settings"='))

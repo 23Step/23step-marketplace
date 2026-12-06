@@ -25,7 +25,7 @@ Using the signed `23step` CLI:
 
 ```bash
 23step hooks install --global copilot   # writes ~/.copilot/hooks/23step.json (or .github/hooks/23step.json with --repo)
-23step mcp install --global copilot     # writes ~/.copilot/mcp-config.json
+23step mcp install --global copilot     # writes ~/.copilot/mcp-config.json (or .github/mcp.json with --repo)
 ```
 
 Or deploy the static templates via MDM / dotfiles / repo checkout:

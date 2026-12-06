@@ -471,10 +471,8 @@ def validate_copilot(expected_version: str, errors: list[str]) -> None:
     mcp = load_json(pdir / "mcp.json", errors)
     if isinstance(mcp, dict):
         srv = (mcp.get("mcpServers") or {}).get("23step") or {}
-        if srv.get("type") != "http" or srv.get("url") != EXPECTED_MCP_URL:
-            errors.append("Copilot mcp.json must declare HTTP MCP server for https://mcp.23step.com/mcp")
-        if srv.get("tools") != ["*"]:
-            errors.append("Copilot mcp.json must set tools: ['*']")
+        if srv.get("type") != "streamable-http" or srv.get("url") != EXPECTED_MCP_URL:
+            errors.append("Copilot mcp.json must declare type='streamable-http' for https://mcp.23step.com/mcp")
     hooks = load_json(pdir / "com.github.copilot" / "hooks" / "hooks.json", errors)
     if isinstance(hooks, dict):
         if hooks.get("version") != 1:
