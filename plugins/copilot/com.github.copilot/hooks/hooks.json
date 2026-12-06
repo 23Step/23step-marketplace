@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "bash": "python3 \"${PLUGIN_ROOT}/scripts/step23_otel.py\" --copilot --event sessionStart",
+        "powershell": "python \"${PLUGIN_ROOT}/scripts/step23_otel.py\" --copilot --event sessionStart",
+        "timeoutSec": 15
+      }
+    ],
+    "sessionEnd": [
+      {
+        "type": "command",
+        "bash": "python3 \"${PLUGIN_ROOT}/scripts/step23_otel.py\" --copilot --event sessionEnd",
+        "powershell": "python \"${PLUGIN_ROOT}/scripts/step23_otel.py\" --copilot --event sessionEnd",
+        "timeoutSec": 15
+      }
+    ],
+    "userPromptSubmitted": [
+      {
+        "type": "command",
+        "bash": "python3 \"${PLUGIN_ROOT}/scripts/step23_otel.py\" --copilot --event userPromptSubmitted",
+        "powershell": "python \"${PLUGIN_ROOT}/scripts/step23_otel.py\" --copilot --event userPromptSubmitted",
+        "timeoutSec": 15
+      }
+    ],
+    "preToolUse": [
+      {
+        "type": "command",
+        "bash": "python3 \"${PLUGIN_ROOT}/scripts/step23_otel.py\" --copilot --event preToolUse",
+        "powershell": "python \"${PLUGIN_ROOT}/scripts/step23_otel.py\" --copilot --event preToolUse",
+        "timeoutSec": 15
+      }
+    ],
+    "postToolUse": [
+      {
+        "type": "command",
+        "bash": "python3 \"${PLUGIN_ROOT}/scripts/step23_otel.py\" --copilot --event postToolUse",
+        "powershell": "python \"${PLUGIN_ROOT}/scripts/step23_otel.py\" --copilot --event postToolUse",
+        "timeoutSec": 15
+      }
+    ],
+    "agentStop": [
+      {
+        "type": "command",
+        "bash": "python3 \"${PLUGIN_ROOT}/scripts/step23_otel.py\" --copilot --event agentStop",
+        "powershell": "python \"${PLUGIN_ROOT}/scripts/step23_otel.py\" --copilot --event agentStop",
+        "timeoutSec": 15
+      }
+    ],
+    "subagentStart": [
+      {
+        "type": "command",
+        "bash": "python3 \"${PLUGIN_ROOT}/scripts/step23_otel.py\" --copilot --event subagentStart",
+        "powershell": "python \"${PLUGIN_ROOT}/scripts/step23_otel.py\" --copilot --event subagentStart",
+        "timeoutSec": 15
+      }
+    ],
+    "subagentStop": [
+      {
+        "type": "command",
+        "bash": "python3 \"${PLUGIN_ROOT}/scripts/step23_otel.py\" --copilot --event subagentStop",
+        "powershell": "python \"${PLUGIN_ROOT}/scripts/step23_otel.py\" --copilot --event subagentStop",
+        "timeoutSec": 15
+      }
+    ],
+    "errorOccurred": [
+      {
+        "type": "command",
+        "bash": "python3 \"${PLUGIN_ROOT}/scripts/step23_otel.py\" --copilot --event errorOccurred",
+        "powershell": "python \"${PLUGIN_ROOT}/scripts/step23_otel.py\" --copilot --event errorOccurred",
+        "timeoutSec": 15
+      }
+    ]
+  }
+}

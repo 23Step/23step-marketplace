@@ -1,7 +1,7 @@
 {
   "repository": "https://github.com/23Step/23step",
-  "ref": "v0.4.4",
+  "ref": "feat/copilot-harness",
   "version": "0.4.4",
-  "sha": "5cd4939bb1c01182026dc6123bf4fff682910a07",
-  "syncedAt": "2026-12-06T22:25:00Z"
+  "sha": "2902a0c8948b095dbf1bb87544dca69ed7a9ca2b",
+  "syncedAt": "2026-12-06T22:06:24Z"
 }

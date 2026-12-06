@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Refresh bundled step23_otel.py and cursor_step23_otel.py from a tagged release
-# (or branch) of https://github.com/23Step/23step, sync all 5 harness plugin
+# (or branch) of https://github.com/23Step/23step, sync all 6 harness plugin
 # bundles, validate manifests, and run the local test suite.
 #
 # Usage:

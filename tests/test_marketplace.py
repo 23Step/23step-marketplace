@@ -263,6 +263,63 @@ class MarketplaceRecorderTest(unittest.TestCase):
             self.assertEqual(proc.returncode, 0, proc.stderr)
             self.assertGreaterEqual(len(self.server.trace_batches), 1)
 
+    def test_copilot_bundle_lifecycle_uploads_normalized_spans(self) -> None:
+        copilot_hook = ROOT / "plugins" / "copilot" / "scripts" / "step23_otel.py"
+        with tempfile.TemporaryDirectory() as home:
+            sid = f"copilot-{secrets.token_hex(6)}"
+            env = {**self._hook_env(home, with_key=True), "STEP23_NO_WATCHER": "1"}
+
+            def invoke(ev_name: str, body: dict) -> dict:
+                proc = subprocess.run(
+                    [sys.executable, "-B", str(copilot_hook), "--copilot", "--event", ev_name, "--no-step-link"],
+                    input=json.dumps({"sessionId": sid, "cwd": home, **body}),
+                    text=True,
+                    capture_output=True,
+                    env=env,
+                    timeout=20,
+                )
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+                return json.loads(proc.stdout.strip() or "{}")
+
+            self.assertEqual(invoke("sessionStart", {"source": "cli"}), {})
+            invoke("userPromptSubmitted", {"prompt": "Copilot CLI plugin smoke check"})
+            self.assertEqual(
+                invoke("preToolUse", {"toolName": "bash", "toolArgs": '{"command": "echo hi"}'}),
+                {},
+            )
+            invoke(
+                "postToolUse",
+                {
+                    "toolName": "bash",
+                    "toolArgs": '{"command": "echo hi"}',
+                    "toolResult": {"resultType": "failure", "textResultForLlm": "boom"},
+                },
+            )
+            invoke("errorOccurred", {"error": {"name": "ToolError", "message": "failed"}})
+            invoke("agentStop", {"stopReason": "complete"})
+
+            spans = []
+            for batch in self.server.trace_batches:
+                for rs in batch.get("resourceSpans", []):
+                    for ss in rs.get("scopeSpans", []):
+                        spans.extend(ss.get("spans", []))
+            seen_events = set()
+            post_status = ""
+            err_msg = ""
+            for sp in spans:
+                attrs = {kv["key"]: kv["value"].get("stringValue", "") for kv in sp.get("attributes", [])}
+                self.assertEqual(attrs.get("gen_ai.client.name"), "copilot")
+                ev = attrs.get("gen_ai.client.hook.event", "")
+                seen_events.add(ev)
+                if ev == "PostToolUse":
+                    post_status = attrs.get("gen_ai.client.status", "")
+                if ev == "ErrorOccurred":
+                    err_msg = attrs.get("gen_ai.client.error", "")
+
+            self.assertTrue({"UserPromptSubmit", "PreToolUse", "PostToolUse", "ErrorOccurred"}.issubset(seen_events), seen_events)
+            self.assertEqual(post_status, "error")
+            self.assertEqual(err_msg, "ToolError: failed")
+
     def test_windows_registry_example_contains_valid_json(self) -> None:
         reg_text = (ROOT / "examples" / "claude" / "windows-policy.reg").read_text(encoding="utf-8")
         line = next(ln for ln in reg_text.splitlines() if ln.startswith('"Settings"='))
