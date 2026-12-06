@@ -62,7 +62,7 @@ Set environment variables via Managed Settings `env`, shell profile, or CI secre
 | Variable | Purpose |
 | :--- | :--- |
 | `STEP23_OTEL_KEY` | Scoped `st_` telemetry write key (`runs:write`) — skips local key file prompt |
-| `STEP23_API` / `STEP23_OTEL_ENDPOINT` | Custom endpoint for self-hosted Docker (`23Step/23step-server`) or local `23step serve` (`http://127.0.0.1:8787`) |
+| `STEP23_API` / `STEP23_OTEL_ENDPOINT` | Custom endpoint for self-hosted Docker (`23Step/23step-backend`) or local `23step serve` (`http://127.0.0.1:8787`) |
 | `STEP23_OTEL_KEY_FILE` | Override key file path (default `~/.config/23step-otel-key`) |
 | `STEP23_PAUSED=1` | Temporarily pause telemetry recording (or use `23step pause` / `.23stepignore`) |
 

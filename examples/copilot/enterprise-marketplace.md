@@ -35,7 +35,7 @@ Or deploy the static templates via MDM / dotfiles / repo checkout:
 ## 4. Pointing at self-hosted Docker or local `23step serve`
 
 ```bash
-# Self-hosted Docker team server (23Step/23step-server)
+# Self-hosted Docker team server (23Step/23step-backend)
 export STEP23_API="https://23step.your-domain.example"
 export STEP23_OTEL_KEY="st_REPLACE_WITH_YOUR_WRITE_KEY"
 
