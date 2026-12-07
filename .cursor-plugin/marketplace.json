@@ -7,14 +7,14 @@
   },
   "metadata": {
     "description": "Official 23step private/team plugin marketplace for Cursor shipping the full 23step-recorder bundle (lifecycle hooks, mid-turn feedback, optional headless CDP daemon capture, Streamable HTTP MCP, rules, and skills).",
-    "version": "0.4.6"
+    "version": "0.4.8"
   },
   "plugins": [
     {
       "name": "23step-recorder",
       "source": "./plugins/cursor",
       "description": "Record Cursor agent telemetry (prompts, tool calls, shell commands, thoughts, and responses), receive mid-turn 23step feedback, capture CDP screenshots when the 23step CLI is installed, and inspect runs via MCP.",
-      "version": "0.4.6"
+      "version": "0.4.8"
     }
   ]
 }

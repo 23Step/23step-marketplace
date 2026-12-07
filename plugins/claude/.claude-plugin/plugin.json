@@ -1,6 +1,6 @@
 {
   "name": "23step-recorder",
-  "version": "0.4.6",
+  "version": "0.4.8",
   "description": "Automatically record Claude Code session telemetry (prompts, tool calls, commands, thoughts, and responses), inject mid-turn 23step feedback, attach headless CDP screenshots when the 23step CLI is installed, and inspect runs via Streamable HTTP MCP.",
   "author": {
     "name": "23step",
