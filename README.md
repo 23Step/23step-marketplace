@@ -62,7 +62,7 @@ Set environment variables via Managed Settings `env`, shell profile, or CI secre
 | Variable | Purpose |
 | :--- | :--- |
 | `STEP23_OTEL_KEY` | Scoped `st_` telemetry write key (`runs:write`) — skips local key file prompt |
-| `STEP23_API` / `STEP23_OTEL_ENDPOINT` | Custom endpoint for self-hosted Docker (`23Step/23step-backend`) or local `23step serve` (`http://127.0.0.1:8787`) |
+| `STEP23_API` / `STEP23_OTEL_ENDPOINT` | Custom endpoint for self-hosted Docker (`23Step/23step`) or local `23step serve` (`http://127.0.0.1:8787`) |
 | `STEP23_OTEL_KEY_FILE` | Override key file path (default `~/.config/23step-otel-key`) |
 | `STEP23_PAUSED=1` | Temporarily pause telemetry recording (or use `23step pause` / `.23stepignore`) |
 
@@ -127,4 +127,4 @@ Maintainers can also trigger the **Sync Hooks from 23Step/23step** GitHub Action
 
 ## License
 
-[Apache-2.0](LICENSE) — matches upstream [`23Step/23step`](https://github.com/23Step/23step).
+[Apache-2.0](LICENSE) — plugin bundles, skills, and MDM templates in this repository are distributed under Apache-2.0 (upstream [`23Step/23step`](https://github.com/23Step/23step) is GNU AGPL-3.0 with commercial Enterprise modules in `server/ee/`).
