@@ -6,14 +6,14 @@
   },
   "metadata": {
     "description": "Official 23step self-hosted and enterprise plugin marketplace shipping the full 23step-recorder bundle (OTLP lifecycle hooks, mid-turn feedback, optional headless CDP daemon capture, Streamable HTTP MCP OAuth 2.1, and skills). For the zero-hook pure-MCP catalog, see 23Step/23step-plugins.",
-    "version": "0.4.9"
+    "version": "0.4.15"
   },
   "plugins": [
     {
       "name": "23step-recorder",
       "source": "./plugins/claude",
       "description": "Record coding-agent telemetry (prompts, tool calls, commands, thoughts, responses, and diffs), inject mid-turn 23step feedback, attach headless CDP screenshots when the 23step CLI is installed, and inspect runs via Streamable HTTP MCP.",
-      "version": "0.4.9",
+      "version": "0.4.15",
       "author": {
         "name": "23step",
         "url": "https://23step.com"
