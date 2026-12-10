@@ -1,7 +1,7 @@
 {
   "name": "23step-recorder",
   "displayName": "23step Recorder",
-  "version": "0.4.18",
+  "version": "0.4.19",
   "description": "Automatically record Cursor agent telemetry (prompts, tool calls, shell commands, thoughts, and responses), receive mid-turn 23step feedback, capture CDP screenshots when the 23step CLI is installed, and inspect runs via Streamable HTTP MCP.",
   "author": {
     "name": "23step",
