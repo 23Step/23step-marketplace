@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "23step-recorder",
-  "version": "0.4.9",
+  "version": "0.4.17",
   "description": "Automatically record OpenAI Codex session telemetry (prompts, tool calls, commands, and responses), receive mid-turn 23step feedback, capture CDP screenshots when the 23step CLI is installed, and inspect runs via Streamable HTTP MCP.",
   "author": {
     "name": "23step",
